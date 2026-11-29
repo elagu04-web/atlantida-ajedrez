@@ -100,6 +100,40 @@ test('Álbum: sobres persistentes, privacidad, reservas e intercambio bilateral 
   await api('sobre',{tipo:'bienvenida'});assert.equal(cantidad(await api('reiniciar_prueba',{id:resetId})),6); // A retry cannot erase the new pack.
   await entrar(a);assert.equal(cantidad(await api()),ajenas);await assert.rejects(()=>db.query('select * from album_privado.reinicios_prueba'));
   await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from album_privado.reinicios_prueba')).rows[0].n,1);assert.equal((await db.query("select jsonb_array_length(respaldo->'sobres') n from album_privado.reinicios_prueba")).rows[0].n,1);
+  // Un acompañante recibe la cantidad de premios personales del origen,
+  // aunque éste ya los abrió. Ni inventarios ni cartas se copian.
+  await db.exec('reset role;create role service_role');
+  const acompanantes=fs.readdirSync(path.join(__dirname,'../supabase/migrations')).find(f=>f.endsWith('_album_sobres_acompanantes.sql'));
+  const originales=(await db.query('select * from album_privado.eventos($1,$1) order by clave',[a])).rows;
+  await db.exec(fs.readFileSync(path.join(__dirname,'../supabase/migrations',acompanantes),'utf8'));
+  await db.query('insert into album_privado.sobres_acompanantes(destinatario_jugador_id,origen_jugador_id) values($1,$2)',[b,a]);
+  assert.deepEqual((await db.query('select * from album_privado.eventos($1,$1) order by clave',[a])).rows,originales);
+  const stockOrigen=(await db.query('select * from album_privado.inventario where usuario_id=$1 order by figurita_id',[a])).rows;
+  await entrar(b);let copiados=(await api()).recompensas.filter(e=>e.clave.includes(':acompanante:'));
+  assert.equal(copiados.length,originales.length);
+  assert.equal(copiados.reduce((n,e)=>n+e.cantidad,0),originales.reduce((n,e)=>n+e.cantidad,0));
+  assert.ok(copiados.every(e=>e.titulo==='Sobre de acompañante · Jugador A'));
+  await assert.rejects(()=>db.query('select * from album_privado.sobres_acompanantes'));
+  await assert.rejects(()=>db.query('insert into album_privado.sobres_acompanantes(destinatario_jugador_id,origen_jugador_id) values($1,$2)',[c,a]));
+  await assert.rejects(()=>db.query('select * from album_privado.eventos_personales($1,$1)',[a]));
+  for(const premio of [copiados.find(e=>e.cantidad===6),copiados.find(e=>e.cantidad===3)]){
+   assert.ok(premio);const antes=cantidad(await api());
+   const abierto=await api('sobre',{tipo:'recompensa',clave:premio.clave});
+   assert.equal(abierto.sobre.figuritas.length,premio.cantidad);
+   assert.equal(cantidad(abierto),antes+premio.cantidad);
+   const repetido=await api('sobre',{tipo:'recompensa',clave:premio.clave});
+   assert.equal(repetido.sobre.yaAbierto,true);assert.deepEqual(repetido.sobre.figuritas,abierto.sobre.figuritas);
+   assert.equal(cantidad(repetido),antes+premio.cantidad);
+  }
+  await entrar(c);assert.equal((await api()).recompensas.filter(e=>e.clave.includes(':acompanante:')).length,0);
+  await assert.rejects(()=>api('sobre',{tipo:'recompensa',clave:copiados[0].clave}));
+  await db.exec('reset role');
+  assert.deepEqual((await db.query('select * from album_privado.inventario where usuario_id=$1 order by figurita_id',[a])).rows,stockOrigen);
+  await db.query("insert into desafios_resueltos(usuario_id,dia) values($1,'2026-11-29')",[a]);
+  await entrar(b);assert.ok((await api()).recompensas.some(e=>e.clave===`desafio:2026-11-29:acompanante:${a}`));
+  await db.exec('reset role');await db.query("insert into desafios_fallados values($1,'2026-11-29')",[a]);
+  await entrar(b);assert.ok(!(await api()).recompensas.some(e=>e.clave===`desafio:2026-11-29:acompanante:${a}`));
+  await db.exec('reset role');
  }finally{await db.close();}
 });
 test('Las figuritas de jugadores usan retratos individuales y las escenas especiales conservan su imagen disponible',()=>{for(const f of catalogo){assert.ok(f.foto?.startsWith(f.serie==='Especiales'?'/imagenes/':'/imagenes/retratos/'));assert.ok(fs.existsSync(path.join(__dirname,'../public',f.foto)),f.foto);}});

@@ -39,6 +39,12 @@ Tablas en `album_privado`: catálogo, perfiles, inventario, sobres e intercambio
 
 Los movimientos se serializan por cuenta; un intercambio bloquea ambas cuentas en orden de UUID y comprueba de nuevo las reservas. Las claves de sobre y los UUID de propuesta evitan entregas duplicadas. Los avisos informativos de RLS sin políticas son intencionales en estas tablas privadas: el acceso directo queda denegado.
 
+Desde el 29/11/2026, por indicación de Agustín, Carlos Nicolini recibe también los sobres que gana Bruno Nicolini. La asignación se guarda en `album_privado.sobres_acompanantes`, sólo administrable desde el servidor y con RLS sin acceso directo de clientes. Se resolvieron ambas cuentas verificadas mediante su vínculo unívoco al plantel; no se modificaron cuentas ni vínculos. Al activarlo había cuatro premios de tres figuritas disponibles para Carlos, además de su bienvenida ya abierta.
+
+`eventos_personales` conserva las reglas deportivas originales. `eventos` agrega premios de acompañante derivados de esos logros, incluidos los que la cuenta de origen ya abrió y los futuros; no deriva premios de otros acompañantes ni copia inventarios, aperturas o figuritas. Cada clave lleva el origen y conserva el prefijo para mantener las seis o tres figuritas del premio original. Cada cuenta abre y sortea por separado, con la idempotencia del motor existente. Para cambiar reglas deportivas futuras se actualiza `eventos_personales`. Migración `20261129160326_album_sobres_acompanantes.sql`; asignación de Carlos a Bruno realizada como configuración administrativa, fuera de la migración.
+
+La prueba de `album-club.test.cjs` comprueba cantidades, premios futuros, rechazo de desafíos fallados, privacidad, aperturas de seis y tres cartas, reintentos sin duplicación y conservación de la colección de origen. Verificación en producción con el RPC real y rol authenticated: cuatro sobres pendientes de tres figuritas para Carlos. El advisor sólo agrega el aviso informativo esperado de tabla privada cerrada ([RLS sin políticas](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy)); no incorpora advertencias nuevas.
+
 ## Validación
 `node --test tests/album-club.test.cjs tests/rasgado-album.test.cjs tests/figuritas-visibilidad.test.cjs tests/rpc-cuenta.test.cjs`
 
