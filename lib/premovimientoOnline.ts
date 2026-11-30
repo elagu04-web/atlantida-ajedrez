@@ -11,14 +11,16 @@ export function destinosPremovimiento(chess:Chess,color:Color,from:string):Squar
  for(let a=0;a<8;a++)for(let b=1;b<=8;b++){
   const to=String.fromCharCode(97+a)+b,dx=a-x,dy=b-y,ax=Math.abs(dx),ay=Math.abs(dy);
   if(!ax&&!ay)continue;
-  const propia=chess.get(to as Square)?.color===color;
+  const ocupante=chess.get(to as Square);
   if(p.type==='k'&&from===(color==='w'?'e1':'e8')&&b===y&&['a','c','g','h'].includes(to[0])){
    const corto=['g','h'].includes(to[0]),derecho=color==='w'?(corto?'K':'Q'):(corto?'k':'q'),torre=(corto?'h':'a')+y;
    const entre=corto?['f','g']:['b','c','d'];
    if(chess.fen().split(' ')[2].includes(derecho)&&chess.get(torre as Square)?.type==='r'&&chess.get(torre as Square)?.color===color&&entre.every(f=>chess.get((f+y) as Square)?.color!==color))destinos.push(to as Square);
    continue;
   }
-  if(propia)continue;
+  // El rival puede capturar la pieza propia que hoy ocupa el destino.
+  // Una recaptura se prepara antes de ese cambio; la legalidad se exige al ejecutar.
+  if(ocupante?.color===color&&ocupante.type==='k')continue;
   const dir=color==='w'?1:-1;
   const geometria=p.type==='n'?ax*ay===2:p.type==='k'?Math.max(ax,ay)===1:p.type==='p'?(dy===dir&&ax<=1||dx===0&&dy===2*dir&&y===(color==='w'?2:7)):p.type==='b'?ax===ay:p.type==='r'?dx===0||dy===0:p.type==='q'?(ax===ay||dx===0||dy===0):false;
   if(!geometria)continue;

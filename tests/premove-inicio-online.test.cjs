@@ -67,6 +67,21 @@ test('Recapturas y al paso pueden prepararse en casillas vacías; se descartan s
  assert.equal(p.normalizarPremovimiento(c,'w','e5','d6'),'d6');c.move('Kd7');assert.equal(p.resolverPremovimiento(pre,'a',21,c,'w'),'cancelar');
  const ep=new Chess('4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1');ep.move('d5');assert.equal(p.resolverPremovimiento(pre,'a',21,ep,'w'),'ejecutar');
 });
+
+test('Se puede preparar una recaptura cuando el destino todavía tiene una pieza propia',()=>{
+ for(const [color,fen,from,to,captura] of [
+  ['w','4k3/8/8/4b3/3P4/2P5/8/4K3 b - - 0 1','c3','d4','Bxd4'],
+  ['b','4k3/8/2p5/3p4/4B3/8/8/4K3 w - - 0 1','c6','d5','Bxd5'],
+  ['w','4k3/8/8/8/3r4/3P4/8/3RK3 b - - 0 1','d1','d3','Rxd3'],
+ ]){
+  const c=new Chess(fen),pre={mesa:'recaptura',ply:12,uci:from+to};
+  assert.equal(c.get(to).color,color);assert.equal(p.normalizarPremovimiento(c,color,from,to),to);
+  assert.equal(p.resolverPremovimiento(pre,'recaptura',12,c,color),'esperar');
+  c.move(captura);assert.equal(p.resolverPremovimiento(pre,'recaptura',13,c,color),'ejecutar');
+ }
+ const c=new Chess('4k3/8/8/4b3/3P4/2P5/8/4K3 b - - 0 1');c.move('Kf7');
+ assert.equal(p.resolverPremovimiento({mesa:'a',ply:12,uci:'c3d4'},'a',13,c,'w'),'cancelar');
+});
 test('La comprobación final descarta piezas capturadas y jugadas que dejan al rey en jaque',()=>{
  const c=new Chess('4k3/8/8/8/8/8/r7/R3K3 b Q - 0 1'),pre={mesa:'a',ply:0,uci:'a1a3'};c.move('Rxa1+');assert.equal(p.resolverPremovimiento(pre,'a',1,c,'w'),'cancelar');
  const jaque=new Chess('4k3/8/8/8/8/8/r7/4K1N1 b - - 0 1');jaque.move('Ra1+');assert.equal(p.resolverPremovimiento({...pre,uci:'g1f3'},'a',1,jaque,'w'),'cancelar');

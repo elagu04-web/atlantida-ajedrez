@@ -12,6 +12,7 @@ function probarVisor(partida,color){
   require(n){
    if(n==='react')return {useState(v){const i=cursor++;if(!(i in estados))estados[i]=typeof v==='function'?v():v;return [estados[i],n=>{estados[i]=typeof n==='function'?n(estados[i]):n;}];},useMemo:fn=>fn(),useRef:v=>({current:v}),useEffect:fn=>efectos.push(fn)};
    if(n==='react/jsx-runtime')return {jsx,jsxs:jsx};
+   if(n==='next/dynamic')return {default:()=>()=>null};
    if(n==='react-chessboard')return {Chessboard:Tablero};
    if(n==='@/lib/recorridoOnline')return {recorridoOnline};
    return new Proxy({},{get:(_,k)=>k==='default'?new Proxy({},{get:(_,v)=>String(v)}):()=>null});
