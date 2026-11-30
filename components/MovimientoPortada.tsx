@@ -46,7 +46,7 @@ export function MovimientoPortada({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <div ref={raiz} className={`${styles.portada} flex flex-col gap-10 sm:gap-14`}>{children}</div>;
+  return <div ref={raiz} className={`${styles.portada} flex flex-col gap-6 sm:gap-8`}>{children}</div>;
 }
 
 /** A short, replayable graphic; no perpetual animation or real game state. */

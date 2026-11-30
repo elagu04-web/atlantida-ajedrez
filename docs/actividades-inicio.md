@@ -11,3 +11,9 @@ La migración `20261130140837_torneos_online_portada_publica.sql` agrega una pro
 `lib/actividadesClub.ts` centraliza horarios, imágenes, vínculos y ubicación. Mapa de Google incrustado con carga diferida y enlace independiente a Maps. Dirección contrastada con [Turismo de Canelones](https://turismo.canelones.gub.uy/visita-canelones/que-hacer/restaurantes/epico-mercado-gastronomico-centro-comercial-0): Ciudad de Montevideo entre calles 1 y 11, Atlántida. Se comprobó que Google resuelve el centro comercial Épico, coordenadas -34.774135,-55.762091.
 
 Revisión visual local en escritorio y 390 px: navegación de actividades, clases, desplegable con cinco horarios, mapa y enlace a Copa Revancha ronda 3. Sin desborde horizontal. El acceso lleva a la sala correcta y solicita sesión cuando corresponde. Se respetan las preferencias de movimiento reducido.
+
+## Distribución compacta
+
+Tras el comentario de Agustín sobre los espacios vacíos, se sustituyó la cuadrícula con el desafío ocupando varias filas por dos columnas independientes. La principal agrupa torneos, actividades y noticias; la lateral reúne el desafío (sólo con sesión), el reto del caballo y una invitación compacta al álbum. La altura del desafío ya no reparte espacio entre los bloques de la otra columna. Para visitantes la columna lateral acompaña el desplazamiento; en móvil todo vuelve al flujo de una columna.
+
+Separación general reducida de 40/56 px a 24/32 px. Separación comprobada entre torneos y actividades: 30 px. Actividades adaptadas al ancho real de su columna con consultas de contenedor; controles de noticias simplificados a flechas y contador en Inicio. Se mantienen las noticias completas y las cinco actividades. Revisión local en 1280 y 390 px sin desborde ni errores de consola.

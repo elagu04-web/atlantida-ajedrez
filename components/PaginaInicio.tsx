@@ -20,6 +20,7 @@ import { MovimientoPortada, CaballoPortada } from "@/components/MovimientoPortad
 import { InvitacionMembresias } from "@/components/InvitacionMembresias";
 import { InvitacionHistoria } from "@/components/InvitacionHistoria";
 import { useAuth } from "@/context/AuthContext";
+import s from './PaginaInicio.module.css';
 export function PaginaInicio() {
   const {session}=useAuth();
   const jugadores=useJugadoresEnVivo();
@@ -42,17 +43,21 @@ export function PaginaInicio() {
     </section>
     <AccesoTorneoOnline/>
     {(errorJugadores||errorTorneos)&&<p role="status" className="panel border-amber-500/30 p-4 text-sm text-amber-200">{errorJugadores||errorTorneos}</p>}
-    <div className="home-main-grid" data-sin-desafio={!session}>
+    <div className={s.principal} data-con-desafio={!!session}>
+    <div className={s.columna}>
     <section id="competencia" className="home-competition" aria-labelledby="titulo-competencia"><div className="section-heading"><div><p className="eyebrow mb-2 text-zinc-500">Tu próxima partida</p><h2 id="titulo-competencia">Torneos del club</h2></div><Link href="/torneos" className="text-link">Todos los torneos<Icono nombre="flecha" className="h-4 w-4" /></Link></div>
       <div className="segmented-control mb-5" role="group" aria-label="Torneos destacados">{[{id:"armado",texto:"Próximos"},{id:"en_curso",texto:"En curso"},{id:"todos",texto:"Últimos torneos"}].map(v=><button type="button" key={v.id} aria-pressed={vistaActiva===v.id} onClick={()=>setVista(v.id)}>{v.texto}{v.id==="en_curso"&&enCurso>0&&<span>{enCurso}</span>}</button>)}</div>
       {cargandoTorneos?<div className="home-tournament-list">{[0,1,2].map(i=><div key={i} className="panel h-56 p-6" aria-hidden="true"><div className="skeleton h-5 w-20" /><div className="skeleton mt-8 h-6 w-3/4" /><div className="skeleton mt-3 h-3 w-1/2" /></div>)}<span className="sr-only" role="status">Cargando torneos</span></div>:destacados.length?<div className="home-tournament-list">{destacados.map((t,i)=><TarjetaTorneo key={t.id} fotoFondo={i%2===0?"/imagenes/club-fondo.jpg":"/imagenes/fonchi-siciliana-final-13-octubre.jpg"} torneo={t} nombreJugador={nombreJugador} accion={t.estado==="armado"?<div className="home-tournament-actions"><CompartirInvitacion titulo={t.nombre} texto={`¿Te sumás a ${t.nombre}? El torneo de Atlántida Ajedrez tiene la inscripción abierta.`} ruta={`/torneos/${t.id}`} etiqueta="Invitar"/><Link href={`/torneos/${t.id}/inscribirse`} className="button-primary text-xs">Anotarme<Icono nombre="flecha" className="h-3.5 w-3.5"/></Link></div>:undefined}/>)}</div>:<div className="empty-state"><Icono nombre="trofeo" className="h-8 w-8 text-zinc-500" /><h3>{vistaActiva==="armado"?"La próxima competencia se está preparando":"No hay torneos en curso"}</h3><p>Podés consultar los resultados de los torneos anteriores.</p><button type="button" onClick={()=>setVista("todos")} className="text-link">Ver últimos torneos<Icono nombre="flecha" className="h-4 w-4" /></button></div>}
     </section>
+    <ActividadesClub/>
+    <CarruselNoticias noticias={noticiasRecientes()} portada/>
+    </div>
+    <div className={s.lateral}>
     {session&&<aside className="home-daily" aria-label="Problema diario"><DesafioAjedrez/></aside>}
     <div className="home-knight"><TarjetaRetoCaballo/></div>
+    <Link href="/album" className={`${s.album} panel`}><p className="eyebrow text-amber-200">El álbum del club</p><h2>Nuestras caras.<br/>Nuestras historias.</h2><p>Coleccioná jugadores y campeones. Abrí tus sobres e intercambiá las repetidas.</p><span className="text-link">Abrir el álbum <Icono nombre="flecha" className="h-4 w-4"/></span></Link>
     </div>
-    <ActividadesClub/>
-    <Link href="/album" className="panel flex flex-wrap items-center justify-between gap-5 border-amber-300/20 bg-gradient-to-r from-amber-200/5 to-blue-400/5 p-6 sm:p-8"><div><p className="eyebrow mb-2 text-amber-200">Nuevo · El álbum del club</p><h2 className="text-2xl font-bold tracking-tight">Nuestras caras. Nuestras historias.</h2><p className="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">Coleccioná figuritas de los jugadores y campeones del club. Abrí tus sobres gratis e intercambiá las repetidas.</p></div><span className="button-secondary text-amber-200">Abrir el álbum →</span></Link>
-    <CarruselNoticias noticias={noticiasRecientes()} portada/>
+    </div>
     <MesaEstudioClub/>
     <InvitacionMembresias/>
     <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
