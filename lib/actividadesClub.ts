@@ -1,0 +1,13 @@
+export const UBICACION_CLUB={
+ nombre:'Ludoarte · Épico Atlántida',
+ direccion:'Ciudad de Montevideo entre calles 1 y 11, Atlántida',
+ mapa:'https://www.google.com/maps?q=Epico+Mercado+Gastronomico+y+Centro+Comercial+Atlantida+Uruguay&output=embed',
+ ruta:'https://www.google.com/maps/search/?api=1&query=Epico+Mercado+Gastronomico+y+Centro+Comercial+Atlantida+Uruguay',
+};
+export const ACTIVIDADES_CLUB=[
+ {id:'martes',dia:'Martes',hora:'18:30',nombre:'Torneo del club',titulo:'Los martes se juega en serio.',texto:'Una nueva ronda, un rival distinto y toda la emoción del torneo. Encontrá la próxima fecha y anotate en la página.',foto:'/imagenes/tio-ale-fonchi-segundo-torneo-noviembre-2026.jpg',alt:'Ale y Fonchi jugando un torneo en Épico',posicion:'50% 63%',ruta:'/torneos',accion:'Ver torneos'},
+ {id:'jueves',dia:'Jueves',hora:'18:30',nombre:'Grupo de estudio',titulo:'Las ideas se comparten.',texto:'Nos juntamos a estudiar ajedrez, analizar partidas y pensar entre todos. Traé tus dudas o esa posición que te quedó dando vueltas.',foto:'/imagenes/grupo-estudio-jueves.png',alt:'Compañeros adultos estudiando ajedrez con libros y un tablero',posicion:'50% 50%',ruta:'/noticias/sumate-a-nuestro-grupo-de-estudio',accion:'Conocer el grupo'},
+ {id:'sabados',dia:'Sábados',hora:'18:30',nombre:'Ajedrez libre',titulo:'Siempre hay lugar para otra partida.',texto:'Vení a jugar y compartir un rato de ajedrez en Ludoarte. Un encuentro para disfrutar del tablero y conocer gente del club.',foto:'/imagenes/torneo-3-noviembre-2026-cristian.jpg',alt:'Cristian jugando al ajedrez en las mesas del club',posicion:'50% 55%',ruta:'#ubicacion',accion:'Cómo llegar'},
+ {id:'clases',dia:'Martes y miércoles',hora:'Después de las 17:00',nombre:'Clases para niños y adolescentes',titulo:'Aprender, pensar y animarse.',texto:'Clases para niñas, niños y adolescentes. Consultanos por horarios y grupos para encontrar el que mejor acompañe su aprendizaje.',foto:'/imagenes/sabados-aprender-ajedrez-primer-plano.jpg',alt:'Primer plano de las piezas de ajedrez del club',posicion:'65% 75%',ruta:'https://wa.me/59899861116?text=Hola%2C%20quiero%20consultar%20por%20las%20clases%20de%20ajedrez.',accion:'Consultar por las clases'},
+ {id:'online',dia:'Desde donde estés',hora:'Coordinás con tu rival',nombre:'Torneos online',titulo:'El club también juega en casa.',texto:'Participá desde esta plataforma. Los rivales acuerdan el horario, juegan su ronda y suman al mismo Elo Atlántida.',foto:'/imagenes/tio-ale-fonchi-segundo-torneo-noviembre-2026.jpg',alt:'Una partida de ajedrez entre compañeros del club',posicion:'50% 63%',ruta:'/torneos/online',accion:'Ver torneos online'},
+];
