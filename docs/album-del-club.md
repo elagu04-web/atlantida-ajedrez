@@ -133,6 +133,6 @@ Validación: pruebas de primera copia, versiones distintas, repetidas y sobres y
 
 El movimiento responde al tipo de evento real, sin exigir que el mouse sea el puntero principal. La captura táctil mantiene el gesto al salir del borde; el álbum conserva el desplazamiento vertical y la figurita ampliada permite inclinar en ambos ejes. Arrastrar no abre su detalle por accidente. Se respetan movimiento reducido y navegadores con MediaQueryList antiguo; la ausencia de Web Animations no bloquea el control.
 
-La administración del álbum incluye «Probar sobre especial · 3 figuritas»: elige versiones aún no obtenidas de mítica foil, mítica full art y rara foil. Usa la animación de apertura y el sello de nueva, pero está identificado como demostración y no concede inventario, consume premios ni modifica probabilidades. Sólo aparece para administradores con la colección cargada.
+El sobre especial de demostración se retiró después de que Agustín confirmó que funcionaba. Se eliminaron su botón, modal y generador; permanecen la animación de nueva y las mejoras de movimiento.
 
 Validación: 11 pruebas de gestos, novedades, demostración y ocultación de cartas pendientes; arrastre real de mouse, estilos táctiles de scroll/inspección y resumen de tres cartas sin mensajes de concesión, con consola sin errores. No se modificó la base de datos.
