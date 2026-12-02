@@ -18,6 +18,22 @@ export function leerCatalogo(datos: unknown): Figurita[] | null {
 export type Existencia = { id: string; cantidad: number; disponibles: number };
 export type Intercambio = { id: string; emisor: string; receptor: string; ofrece: string; pide: string; estado: string; creadoEn: string; venceEn: string; nombre: string | null; jugadorId: string | null };
 export type Sobre = { figuritas: string[]; nuevas: string[]; repetidas: string[]; yaAbierto: boolean };
+/** La novedad corresponde a la primera copia de esa versión en este sobre. */
+export function figuritaNuevaEnSobre(sobre:Sobre,indice:number):boolean {
+ const id=sobre.figuritas[indice];
+ return !sobre.yaAbierto&&!!id&&sobre.nuevas.includes(id)&&sobre.figuritas.indexOf(id)===indice;
+}
+/** Vista previa administrativa: no concede cartas ni consume recompensas. */
+export function crearSobreDemostracion(versiones:Figurita[],inventario:{id:string;cantidad:number}[],azar= Math.random):Sobre|null {
+ const propias=new Set(inventario.filter(f=>f.cantidad>0).map(f=>f.id));
+ const elegidas:string[]=[];
+ for(const [rareza,version] of [['mitica','foil'],['mitica','full-art'],['rara','foil']] as const){
+  const opciones=versiones.filter(f=>f.rareza===rareza&&f.version===version&&!propias.has(f.id)&&!elegidas.includes(f.id));
+  if(!opciones.length)return null;
+  elegidas.push(opciones[Math.min(opciones.length-1,Math.max(0,Math.floor(azar()*opciones.length)))].id);
+ }
+ return {figuritas:elegidas,nuevas:[...elegidas],repetidas:[],yaAbierto:false};
+}
 export type RecompensaAlbum = { clave: string; titulo: string; fecha: string; cantidad: number };
 export type EstadoAlbum = { catalogo: unknown; jugadorId: string | null; hoy: string; compartir: boolean; bienvenida: boolean; recompensas: RecompensaAlbum[]; inventario: Existencia[]; intercambios: Intercambio[]; sobre: Sobre | null };
 export type Coleccionista = { cuenta: string; nombre: string; jugadorId: string; repetidas: { id: string; disponibles: number }[] };

@@ -123,3 +123,16 @@ El álbum abre por defecto «Mi colección» (o «Su colección» en una visita)
 «Ver todas» y «Por descubrir» permiten consultar las pendientes, que usan un dorso gris con candado y carecen de frente, imágenes de piezas, color de familia y brillo. La búsqueda sin coincidencias propias permite extenderla explícitamente a pendientes. La portada pendiente puede abrir la familia para consultar objetivos y estudio, manteniendo las cartas sin obtener detrás de su dorso.
 
 Validación visual en escritorio y 390 px: seis familias obtenidas y cero pendientes en la vista inicial de Fonchi, miniaturas reales de sus cartas, doce pendientes sin imágenes al cambiar de filtro, búsqueda extendida sin desborde horizontal y consola sin errores. Sin cambios en recompensas ni persistencia.
+## Aviso de figurita nueva · 02/12/2026
+
+Al revelar una versión que todavía no estaba en la colección, aparece un sello dorado «¡NUEVA!» con un destello breve. El resumen conserva una etiqueta pequeña. Si la misma versión sale dos veces en el sobre, sólo su primera copia recibe el aviso; volver a ver un sobre ya abierto no vuelve a celebrarlo. La preferencia de movimiento reducido mantiene el sello sin animación. No cambia premios, probabilidades ni inventarios.
+
+Validación: pruebas de primera copia, versiones distintas, repetidas y sobres ya abiertos; revisión visual en escritorio y 390 px, sin errores de consola.
+
+## Movimiento y sobre de demostración · 02/12/2026
+
+El movimiento responde al tipo de evento real, sin exigir que el mouse sea el puntero principal. La captura táctil mantiene el gesto al salir del borde; el álbum conserva el desplazamiento vertical y la figurita ampliada permite inclinar en ambos ejes. Arrastrar no abre su detalle por accidente. Se respetan movimiento reducido y navegadores con MediaQueryList antiguo; la ausencia de Web Animations no bloquea el control.
+
+La administración del álbum incluye «Probar sobre especial · 3 figuritas»: elige versiones aún no obtenidas de mítica foil, mítica full art y rara foil. Usa la animación de apertura y el sello de nueva, pero está identificado como demostración y no concede inventario, consume premios ni modifica probabilidades. Sólo aparece para administradores con la colección cargada.
+
+Validación: 11 pruebas de gestos, novedades, demostración y ocultación de cartas pendientes; arrastre real de mouse, estilos táctiles de scroll/inspección y resumen de tres cartas sin mensajes de concesión, con consola sin errores. No se modificó la base de datos.

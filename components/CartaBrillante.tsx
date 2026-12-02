@@ -20,7 +20,6 @@ export function CartaBrillante({ children, className = "", inclinacion = 7, dist
     const card = ref.current;
     if (!card) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mouse = window.matchMedia("(hover: hover) and (pointer: fine)");
     let frame = 0;
     let pending: { x: number; y: number } | null = null;
     let shimmer: Animation | undefined;
@@ -28,17 +27,20 @@ export function CartaBrillante({ children, className = "", inclinacion = 7, dist
     let limites:DOMRect|null=null;
     let inicioTouch:{x:number;y:number}|null=null;
     let touchMovido=false;
+    let punteroTactil:number|null=null;
 
     function reset() {
       cancelAnimationFrame(frame);
       frame = 0;
       pending = null;
       limites=null;inicioTouch=null;
+      punteroTactil=null;
       card!.removeAttribute("data-foil-active");
       for (const name of ["--foil-x", "--foil-y", "--foil-rx", "--foil-ry"]) card!.style.removeProperty(name);
     }
     function move(e: PointerEvent) {
-      if (motion.matches || (e.pointerType==='mouse'&&!mouse.matches) || (e.pointerType!=='mouse'&&(!tactil||!inicioTouch))) return;
+      // El tipo del evento es más fiable que el puntero principal en equipos híbridos.
+      if (motion.matches || (e.pointerType!=='mouse'&&e.pointerType!==''&&(!tactil||!inicioTouch||e.pointerId!==punteroTactil))) return;
       if(inicioTouch&&Math.hypot(e.clientX-inicioTouch.x,e.clientY-inicioTouch.y)>10)touchMovido=true;
       const rect = limites??(limites=card!.getBoundingClientRect());
       pending = {
@@ -60,14 +62,27 @@ export function CartaBrillante({ children, className = "", inclinacion = 7, dist
       if (motion.matches || document.hidden) return;
       shimmer?.cancel();
       const light = card!.querySelector(`.${s.sweep}`);
-      shimmer = light?.animate([
+      shimmer = light?.animate?.([
         { transform: "translateX(-130%) skewX(-18deg)", opacity: 0 },
         { opacity: .65, offset: .3 },
         { transform: "translateX(130%) skewX(-18deg)", opacity: 0 },
       ], { duration: 1600, easing: "ease-in-out" });
     }
-    function press(e: PointerEvent) { if(e.pointerType==='mouse'){touchMovido=false;return;}shine();if(tactil){limites=card!.getBoundingClientRect();inicioTouch={x:e.clientX,y:e.clientY};touchMovido=false;} }
-    function soltar(e:PointerEvent){if(e.pointerType!=='mouse')reset();}
+    function press(e: PointerEvent) {
+      touchMovido=false;
+      if(e.pointerType==='mouse'||e.pointerType==='')return;
+      if(e.isPrimary===false)return;
+      shine();
+      if(tactil&&!motion.matches){
+        limites=card!.getBoundingClientRect();inicioTouch={x:e.clientX,y:e.clientY};punteroTactil=e.pointerId;
+        // La captura mantiene el gesto al salir del borde; pan-y conserva el scroll del álbum.
+        try{card!.setPointerCapture(e.pointerId);}catch{/* Algunos navegadores no admiten captura. */}
+        move(e);
+      }
+    }
+    function soltar(e:PointerEvent){if(e.pointerType!=='mouse'&&e.pointerId===punteroTactil)reset();}
+    function cancelar(){touchMovido=false;reset();}
+    function salir(){if(punteroTactil===null)reset();}
     function clic(e:MouseEvent){if(tactil&&touchMovido&&e.detail>0){e.preventDefault();e.stopPropagation();touchMovido=false;}}
     function visibility() { if (document.hidden) { reset(); shimmer?.cancel(); } }
     function preference() { reset(); shimmer?.cancel(); }
@@ -80,27 +95,29 @@ export function CartaBrillante({ children, className = "", inclinacion = 7, dist
     }, { threshold: .25 }) : undefined;
     observer?.observe(card);
     card.addEventListener("pointermove", move, { passive: true });
-    card.addEventListener("pointerleave", reset);
-    card.addEventListener("pointercancel", reset);
+    card.addEventListener("pointerleave", salir);
+    card.addEventListener("pointercancel", cancelar);
+    card.addEventListener("lostpointercapture",soltar);
     card.addEventListener("pointerdown", press, { passive: true });
     card.addEventListener('pointerup',soltar);card.addEventListener('click',clic,true);
     card.addEventListener("focusin", shine);
     card.addEventListener("repetir-brillo", shine);
     document.addEventListener("visibilitychange", visibility);
-    motion.addEventListener("change", preference);
-    mouse.addEventListener("change", preference);
+    if(motion.addEventListener)motion.addEventListener("change",preference);
+    else motion.addListener(preference);
     return () => {
       reset(); shimmer?.cancel(); observer?.disconnect();
       card.removeEventListener("pointermove", move);
-      card.removeEventListener("pointerleave", reset);
-      card.removeEventListener("pointercancel", reset);
+      card.removeEventListener("pointerleave", salir);
+      card.removeEventListener("pointercancel", cancelar);
+      card.removeEventListener("lostpointercapture",soltar);
       card.removeEventListener("pointerdown", press);
       card.removeEventListener('pointerup',soltar);card.removeEventListener('click',clic,true);
       card.removeEventListener("focusin", shine);
       card.removeEventListener("repetir-brillo", shine);
       document.removeEventListener("visibilitychange", visibility);
-      motion.removeEventListener("change", preference);
-      mouse.removeEventListener("change", preference);
+      if(motion.removeEventListener)motion.removeEventListener("change",preference);
+      else motion.removeListener(preference);
     };
   }, [inclinacion,tactil,acabado]);
 

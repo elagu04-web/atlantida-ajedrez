@@ -11,6 +11,27 @@ test('Cada figurita tiene nueve combinaciones sin cambiar los identificadores qu
  for(const base of catalogoAlbum){const versiones=expandirVersiones([base]);assert.equal(versiones.find(f=>f.rareza===base.rareza&&f.version==='normal').id,base.id);assert.equal(versiones.find(f=>f.rareza===base.rareza&&f.version==='foil').id,base.id+':foil');assert.equal(new Set(versiones.map(f=>f.rareza)).size,3);assert.equal(new Set(versiones.map(f=>f.version)).size,3);}
  assert.ok(catalogoAlbum.some(f=>f.id==='especial:charly-suerte'));
 });
+
+test('¡Nueva! distingue la primera copia, las repetidas, otras versiones y sobres ya abiertos',()=>{
+ const {figuritaNuevaEnSobre}=cargar('album');
+ const sobre={figuritas:['jugador:a','jugador:a','jugador:a:foil','jugador:b'],nuevas:['jugador:a','jugador:a:foil'],repetidas:['jugador:a','jugador:b'],yaAbierto:false};
+ assert.deepEqual(sobre.figuritas.map((_,i)=>figuritaNuevaEnSobre(sobre,i)),[true,false,true,false]);
+ assert.equal(figuritaNuevaEnSobre({...sobre,yaAbierto:true},0),false);
+ assert.equal(figuritaNuevaEnSobre({...sobre,nuevas:[]},0),false);
+ assert.equal(figuritaNuevaEnSobre(sobre,99),false);
+});
+test('El sobre de demostración trae tres versiones nuevas con mítica foil y no altera la colección',()=>{
+ const {crearSobreDemostracion,versionesAlbum}=cargar('album');
+ const primera=crearSobreDemostracion(versionesAlbum,[],()=>0);
+ const inventario=[{id:primera.figuritas[0],cantidad:1}];
+ const antes=JSON.stringify(inventario),sobre=crearSobreDemostracion(versionesAlbum,inventario,()=>0);
+ assert.equal(sobre.figuritas.length,3);assert.equal(new Set(sobre.figuritas).size,3);
+ assert.deepEqual(sobre.nuevas,sobre.figuritas);assert.deepEqual(sobre.repetidas,[]);
+ assert.ok(!sobre.figuritas.includes(inventario[0].id));
+ assert.ok(sobre.figuritas.some(id=>versionesAlbum.find(f=>f.id===id&&f.rareza==='mitica'&&f.version==='foil')));
+ assert.equal(JSON.stringify(inventario),antes);
+ assert.equal(crearSobreDemostracion(versionesAlbum,versionesAlbum.map(f=>({id:f.id,cantidad:1}))),null);
+});
 test('Los fondos y sus firmas son estables, con el Hipopótamo propio de Fonchi',()=>{
  const {arteFigurita}=cargar('arteFiguritas'),{catalogoAlbum}=cargar('album');
  const firmas=catalogoAlbum.map(f=>arteFigurita(f));assert.equal(new Set(firmas.map(f=>f.puntos)).size,catalogoAlbum.length);

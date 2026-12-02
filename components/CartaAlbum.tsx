@@ -39,7 +39,8 @@ export function CartaAlbum({f,cantidad,seleccionar,modo='coleccion',propietario}
   const clases=`${s.carta} ${obtenida?s[f.rareza]:s.oculta} ${full?s.fullArt:''} ${obtenida&&charly?s.charly:''}`;
   const carta=seleccionar?<button type="button" className={clases} onClick={seleccionar} aria-label={`${f.nombre}, número ${f.numero}. ${obtenida?`${nombreRareza[f.rareza]}, ${nombreVersion[f.version]}, ${cantidad} copia(s)`:'Sin descubrir'}`}>{interior}</button>:<div className={clases}>{interior}</div>;
   return <div className={`${s.contenedor} ${s[modo]}`} data-figurita={obtenida?'obtenida':'oculta'}>
-    {obtenida?<CartaBrillante className={s.inclinable} inclinacion={14} acabado={f.version} tactil>{carta}</CartaBrillante>:carta}
+    {obtenida?<CartaBrillante className={s.inclinable} inclinacion={14} acabado={f.version} tactil data-foil-gesture={modo==='detalle'?'libre':undefined}>{carta}</CartaBrillante>:carta}
     {modo!=='sobre'&&<div className={s.estado}><span>{obtenida?(propietario?`✓ Álbum de ${propietario}`:'✓ En tu álbum'):'POR DESCUBRIR'}</span>{cantidad>1&&<span>{cantidad-1} repetida{cantidad>2?'s':''}</span>}</div>}
+    {obtenida&&modo==='detalle'&&<p className={s.ayudaMovimiento}>Mové la figurita con el dedo o el mouse para ver sus reflejos.</p>}
   </div>;
 }

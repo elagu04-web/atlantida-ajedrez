@@ -99,10 +99,10 @@
 .selloMate{position:absolute;top:76px;right:24px;z-index:1;display:grid;justify-items:center;gap:7px;color:#d9bb85;opacity:.2;pointer-events:none}
 .selloMate svg{width:70px;height:80px}
 .selloMate small{font-size:7px;letter-spacing:.15em}
-@media (hover: none), (pointer: coarse) {
-  .card, .card[data-foil-active] { transform: none; }
-  .foil { opacity: .18; }
-}
+/* El evento real activa el efecto también en pantallas táctiles y equipos híbridos. */
+.card[data-foil-touch=true]{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.card[data-foil-touch=true] img{-webkit-user-drag:none;user-select:none;pointer-events:none}
+.card[data-foil-gesture=libre]{touch-action:none}
 @media (prefers-reduced-motion: reduce) {
   .card { transform: none !important; transition: none !important; }
   .finish i, .rim { transition: none !important; }
@@ -116,4 +116,3 @@
 .card[data-foil-finish=foil] .glare{background:radial-gradient(circle at var(--foil-x) var(--foil-y),#ffffff99,transparent 22%,#d9f2ff19 40%,transparent 65%)}
 .card[data-foil-finish=full-art] .foil{opacity:.3;background:linear-gradient(115deg,transparent 15%,#ffffff05 32%,#ffffff66 48%,#ffdfac50 51%,#bfeaff22 57%,transparent 75%);background-size:240% 200%;background-position:var(--foil-x) var(--foil-y);mask-image:none}
 .card[data-foil-finish=full-art][data-foil-active] .foil{opacity:.8}.card[data-foil-finish=full-art] .glare{background:radial-gradient(ellipse at var(--foil-x) var(--foil-y),#fff0d766,#e9f6ff19 30%,transparent 65%)}
-@media(hover:none),(pointer:coarse){.card[data-foil-touch=true][data-foil-active]{transform:perspective(900px) rotateX(var(--foil-rx)) rotateY(var(--foil-ry)) scale(1.04)}}
